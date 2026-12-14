@@ -123,6 +123,14 @@ sửa nhóm đề xuất luôn: Q1, N2, N6, N7, N8 và cache ngày. N4 thì tr�
 
 ---
 
+## Prompt 11
+
+```text
+merge đi. build lại docker với code mới, check output vẫn khớp results/ rồi cập nhật README.
+```
+
+---
+
 # Review session
 
 The prompt below was written by Claude at my request (Prompt 8) and is meant
