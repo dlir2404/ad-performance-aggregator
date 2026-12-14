@@ -1,8 +1,8 @@
 """Streaming reader for the ad performance CSV.
 
-Rows are parsed and validated one at a time, so memory use does not grow with
-the size of the input file. Rows that fail validation are skipped and recorded
-in a ``ReadReport`` instead of aborting the whole run.
+Rows are parsed and validated one line at a time, so memory use does not grow
+with the size of the input file. Rows that fail validation are skipped and
+recorded in a ``ReadReport`` instead of aborting the whole run.
 """
 
 import csv
@@ -128,36 +128,57 @@ def build_column_index(header: list[str]) -> dict[str, int]:
     return {column: names.index(column) for column in REQUIRED_COLUMNS}
 
 
+def split_fields(line: str) -> list[str]:
+    """Split one physical line into fields.
+
+    The schema has no field that can contain a comma or a line break, so a
+    plain split handles almost every line. Lines containing a quote go through
+    the csv module, limited to that single line, so a stray or unclosed quote
+    makes only its own line malformed instead of swallowing the lines after it.
+    """
+    if '"' not in line:
+        return line.split(",")
+    try:
+        return next(csv.reader([line], strict=True))
+    except csv.Error as error:
+        raise MalformedRowError(f"invalid quoting: {error}") from None
+
+
 def read_records(path: Path, report: ReadReport) -> Iterator[AdRecord]:
     """Yield valid records from ``path``; skipped rows are counted in ``report``.
+
+    The file is read one physical line at a time, so line numbers in the
+    report always match the file and a malformed line never affects another.
 
     Raises ``InputFileError`` if the file is missing, unreadable, empty or
     has no usable header.
     """
     try:
-        # utf-8-sig drops a BOM if one is present; newline="" lets the csv
-        # module handle the file's CRLF line endings.
+        # utf-8-sig drops a BOM if one is present; newline="" keeps line
+        # endings untranslated so CRLF and LF files are both stripped below.
         with open(path, newline="", encoding="utf-8-sig", errors="replace") as handle:
-            reader = csv.reader(handle)
-            header = next(reader, None)
-            if header is None:
+            header_line = handle.readline()
+            if not header_line:
                 raise InputFileError(f"input file is empty: {path}")
+            try:
+                header = split_fields(header_line.rstrip("\r\n"))
+            except MalformedRowError as error:
+                raise InputFileError(f"header is not valid CSV: {error}") from None
             column_index = build_column_index(header)
             width = len(header)
 
-            for row in reader:
-                if not row:
+            for line_number, line in enumerate(handle, start=2):
+                line = line.rstrip("\r\n")
+                if not line:
                     continue
                 report.rows_read += 1
                 try:
-                    yield parse_row(row, column_index, width)
+                    yield parse_row(split_fields(line), column_index, width)
                 except MalformedRowError as error:
-                    report.record_skip(reader.line_num, str(error))
+                    report.record_skip(line_number, str(error))
     except FileNotFoundError:
         raise InputFileError(f"input file not found: {path}") from None
     except IsADirectoryError:
         raise InputFileError(f"input path is a directory: {path}") from None
     except PermissionError:
         raise InputFileError(f"input file is not readable: {path}") from None
-    except csv.Error as error:
-        raise InputFileError(f"input file is not valid CSV: {error}") from None

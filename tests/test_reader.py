@@ -147,6 +147,48 @@ class ReadRecordsTest(unittest.TestCase):
         self.assertEqual([r.campaign_id for r in records], ["CMP002"])
         self.assertEqual(report.rows_skipped, 1)
 
+    def test_unclosed_quote_skips_only_its_own_line(self):
+        path = self.write_file(
+            f"{HEADER}\n"
+            "CMP001,2025-01-01,100,10,1.00,1\n"
+            '"CMP002,2025-01-01,100,10,1.00,1\n'
+            "CMP003,2025-01-01,100,10,1.00,1\n"
+            "CMP004,2025-01-01,100,10,1.00,1\n"
+        )
+        records, report = self.read_all(path)
+        self.assertEqual([r.campaign_id for r in records], ["CMP001", "CMP003", "CMP004"])
+        self.assertEqual((report.rows_read, report.rows_skipped), (4, 1))
+        self.assertEqual(report.first_skipped[0].line_number, 3)
+        self.assertIn("invalid quoting", report.first_skipped[0].reason)
+
+    def test_unclosed_quote_in_large_file_does_not_abort(self):
+        # Previously the quote swallowed the rest of the file into one field
+        # and hit the csv field size limit, which stopped the whole run.
+        valid_rows = "CMP003,2025-01-01,100,10,1.00,1\n" * 20_000
+        path = self.write_file(f'{HEADER}\n"CMP002,2025-01-01,100,10,1.00,1\n{valid_rows}')
+        records, report = self.read_all(path)
+        self.assertEqual(len(records), 20_000)
+        self.assertEqual(report.rows_skipped, 1)
+
+    def test_very_long_quoted_field_skips_only_its_line(self):
+        long_id = "C" * 200_000
+        path = self.write_file(
+            f'{HEADER}\n"{long_id}",2025-01-01,100,10,1.00,1\nCMP002,2025-01-01,100,10,1.00,1\n'
+        )
+        records, report = self.read_all(path)
+        self.assertEqual([r.campaign_id for r in records], ["CMP002"])
+        self.assertEqual(report.rows_skipped, 1)
+
+    def test_properly_quoted_fields_are_read(self):
+        path = self.write_file(f'{HEADER}\n"CMP,001","2025-01-01",100,10,"1.50",1\n')
+        records, _ = self.read_all(path)
+        self.assertEqual(records, [AdRecord("CMP,001", 100, 10, 150, 1)])
+
+    def test_header_with_invalid_quoting(self):
+        path = self.write_file('"campaign_id,date,impressions,clicks,spend,conversions\n')
+        with self.assertRaisesRegex(InputFileError, "header is not valid CSV"):
+            self.read_all(path)
+
     def test_blank_lines_are_ignored(self):
         path = self.write_file(f"{HEADER}\n\nCMP001,2025-01-01,100,10,1.00,1\n\n")
         records, report = self.read_all(path)
