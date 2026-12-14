@@ -131,6 +131,14 @@ merge đi. build lại docker với code mới, check output vẫn khớp result
 
 ---
 
+## Prompt 12
+
+```text
+tạo repo public ad-performance-aggregator bằng gh, sửa url clone trong README, xoá 2 branch cũ rồi push main. gửi tôi link.
+```
+
+---
+
 # Review session
 
 The prompt below was written by Claude at my request (Prompt 8) and is meant

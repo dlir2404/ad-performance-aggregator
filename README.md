@@ -15,8 +15,8 @@ Requirements: Python 3.10 or newer (developed and tested with Python 3.12).
 No third-party packages are needed.
 
 ```bash
-git clone <this repository>
-cd <repository folder>
+git clone https://github.com/dlir2404/ad-performance-aggregator.git
+cd ad-performance-aggregator
 ```
 
 The dataset is stored with Git LFS in the challenge repository, so the "raw"
