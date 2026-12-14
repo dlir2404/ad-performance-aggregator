@@ -32,11 +32,15 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def pluralize(count: int, noun: str) -> str:
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+
+
 def warn_about_skipped_rows(report: ReadReport) -> None:
     if report.rows_skipped == 0:
         return
     print(
-        f"warning: skipped {report.rows_skipped} malformed row(s) out of {report.rows_read}",
+        f"warning: skipped {pluralize(report.rows_skipped, 'malformed row')} out of {report.rows_read}",
         file=sys.stderr,
     )
     for skipped in report.first_skipped:
@@ -75,8 +79,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     elapsed = time.perf_counter() - started
     print(
-        f"Processed {report.rows_read} rows ({report.rows_skipped} skipped), "
-        f"{len(campaigns)} campaigns in {elapsed:.1f}s"
+        f"Processed {pluralize(report.rows_read, 'row')} ({report.rows_skipped} skipped), "
+        f"{pluralize(len(campaigns), 'campaign')} in {elapsed:.1f}s"
     )
     print(f"Wrote {ctr_path}")
     print(f"Wrote {cpa_path}")

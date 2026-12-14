@@ -53,7 +53,7 @@ Malformed rows are skipped and reported on stderr with their line number and
 the reason (the first 10 are listed in detail):
 
 ```text
-warning: skipped 2 malformed row(s) out of 16
+warning: skipped 2 malformed rows out of 16
   line 16: impressions is not a non-negative integer: 'abc'
   line 17: expected 6 fields, got 5
 ```

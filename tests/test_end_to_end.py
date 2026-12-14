@@ -89,9 +89,19 @@ class EndToEndTest(unittest.TestCase):
         result = self.run_aggregator("--input", str(self.input_path), "--output", str(self.workdir / "out"))
 
         self.assertEqual(result.returncode, 0)
-        self.assertIn("warning: skipped 2 malformed row(s) out of 16", result.stderr)
+        self.assertIn("warning: skipped 2 malformed rows out of 16", result.stderr)
         self.assertIn("line 16: impressions is not a non-negative integer", result.stderr)
         self.assertIn("line 17: expected 6 fields, got 5", result.stderr)
+
+    def test_singular_counts_are_worded_correctly(self):
+        self.input_path.write_text(
+            INPUT_ROWS[0] + "\nCMP001,2025-01-01,10,1,1.00,1\nCMP001,bad,10,1,1.00,1\n", encoding="utf-8"
+        )
+        result = self.run_aggregator("--input", str(self.input_path), "--output", str(self.workdir / "out"))
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("warning: skipped 1 malformed row out of 2", result.stderr)
+        self.assertIn("Processed 2 rows (1 skipped), 1 campaign in", result.stdout)
 
     def test_creates_nested_output_directory(self):
         output_dir = self.workdir / "a" / "b"
