@@ -58,3 +58,20 @@ git init luôn, commit phần reader và aggregate hiện tại trước. từ g
 
 sau đó viết tiếp ranking, writer và CLI kèm test end-to-end.
 ```
+
+---
+
+## Prompt 5
+
+```text
+ok, ghi điểm CTR/CPA bằng nhau sau làm tròn vào README như bạn đề xuất, giữ định dạng số theo đề.
+
+làm tiếp theo thứ tự:
+1. README đầy đủ: setup, cách chạy, thư viện, benchmark, design decisions
+2. benchmark log
+3. Dockerfile đơn giản
+4. kiểm tra PROMPTS.md đã đủ và đúng nguyên văn các prompt chưa
+5. merge vào main
+
+xong thì dừng lại cho tôi xem trước khi push.
+```
