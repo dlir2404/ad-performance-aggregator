@@ -44,7 +44,7 @@ python3 aggregator.py --input ad_data.csv --output results/
 Example output:
 
 ```text
-Processed 26843544 rows (0 skipped), 50 campaigns in 40.4s
+Processed 26843544 rows (0 skipped), 50 campaigns in 35.9s
 Wrote results/top10_ctr.csv
 Wrote results/top10_cpa.csv
 ```
@@ -101,19 +101,28 @@ Measured on an Apple M3 Pro (36 GB RAM), macOS, Python 3.12.12, with the full
 
 | Run | Wall time | Peak memory (max RSS) |
 |-----|-----------|-----------------------|
-| 1   | 40.46 s   | 21.4 MiB              |
-| 2   | 40.18 s   | 21.3 MiB              |
-| 3   | 40.02 s   | 21.3 MiB              |
+| 1   | 35.91 s   | 21.6 MiB              |
+| 2   | 35.49 s   | 21.5 MiB              |
+| 3   | 35.67 s   | 21.7 MiB              |
 
-- **Processing time:** about 40 seconds for the 1 GB file.
-- **Peak memory:** about 21 MiB.
+- **Processing time:** about 36 seconds for the 1 GB file.
+- **Peak memory:** about 22 MiB.
 
 The full log is in [`benchmarks/benchmark.log`](benchmarks/benchmark.log).
-To reproduce:
+To reproduce (the script can be run from any directory):
 
 ```bash
 scripts/benchmark.sh ad_data.csv 3
 ```
+
+The first version took about 40 seconds. Two changes brought it to about 36:
+lines without a quote character are split with `str.split` instead of going
+through the `csv` module, and date validation results are cached (the dataset
+has only 181 distinct dates). The cache alone saved only about 3%.
+
+Running in Docker (`python:3.12-slim`) on the same machine took 45.6 seconds
+with the first version, and produced result files byte-identical to
+`results/`.
 
 Memory stays flat because the file is read one row at a time and only the
 running totals per campaign are kept (50 campaigns in this dataset). Memory
@@ -121,8 +130,8 @@ grows with the number of distinct campaigns, not with the number of rows.
 
 The run is CPU-bound in a single process. It could be made faster by splitting
 the file into byte ranges processed in parallel and merging the per-campaign
-totals; this was not done because 40 seconds is acceptable for a batch job and
-the single-process version is simpler to read and verify.
+totals; this was not done because about 36 seconds is acceptable for a batch
+job and the single-process version is simpler to read and verify.
 
 ## Project structure
 
@@ -138,6 +147,8 @@ tests/                   unit and end-to-end tests
 results/                 output for the challenge dataset
 benchmarks/              benchmark log
 scripts/benchmark.sh     benchmark script
+REVIEW.md                self-review written by a separate Claude session
+                         acting as a grader (Q1, N2, N4, N6, N7, N8 fixed since)
 ```
 
 ## Design decisions
@@ -189,14 +200,24 @@ A row is skipped and counted when it has the wrong number of fields, an empty
 `campaign_id`, a date that is not `YYYY-MM-DD`, a numeric field that is not a
 non-negative number, a `spend` with more than 2 decimal places, or bytes that
 are not valid UTF-8 (so one bad byte skips one row instead of stopping the
-whole file). Blank lines are ignored. Problems that make the whole file
-unusable (missing file, empty file, missing required column) stop the program
-with an error. Consistency between columns (for example more clicks than
+whole file). Blank and whitespace-only lines are ignored. Problems that make
+the whole file unusable (missing file, empty file, missing required column)
+stop the program with an error. Consistency between columns (for example more clicks than
 impressions) is not checked, since the challenge does not define it as
 invalid.
 
 Columns are located by their header name, so a file with the same columns in
 a different order is still read correctly.
+
+The file is read one physical line at a time. No field in the schema can
+contain a comma or a line break, so a line without a quote character is split
+with `str.split(",")`, and only a line that contains `"` is parsed with the
+`csv` module, limited to that line. This means a stray or unclosed quote
+makes only its own line malformed. Reading the whole file with `csv.reader`
+would let one unclosed quote swallow every following line into a single field,
+which either silently drops valid rows or stops the whole run when the field
+grows past the `csv` size limit. The trade-off is that quoted fields spanning
+several lines are not supported; the challenge schema has none.
 
 ### No valid rows is an error
 
