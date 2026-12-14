@@ -190,7 +190,7 @@ class ReadRecordsTest(unittest.TestCase):
             self.read_all(path)
 
     def test_blank_lines_are_ignored(self):
-        path = self.write_file(f"{HEADER}\n\nCMP001,2025-01-01,100,10,1.00,1\n\n")
+        path = self.write_file(f"{HEADER}\n\nCMP001,2025-01-01,100,10,1.00,1\n   \r\n\t\n\n")
         records, report = self.read_all(path)
         self.assertEqual(len(records), 1)
         self.assertEqual((report.rows_read, report.rows_skipped), (1, 0))

@@ -169,7 +169,7 @@ def read_records(path: Path, report: ReadReport) -> Iterator[AdRecord]:
 
             for line_number, line in enumerate(handle, start=2):
                 line = line.rstrip("\r\n")
-                if not line:
+                if not line.strip():
                     continue
                 report.rows_read += 1
                 try:
