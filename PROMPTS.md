@@ -104,6 +104,22 @@ viết prompt cho một session claude mới review repo này như người ch�
 
 ---
 
+## Prompt 9
+
+```text
+session kia đã review xong, bạn check thử review.md nhé
+```
+
+---
+
+## Prompt 10
+
+```text
+sửa nhóm đề xuất luôn: Q1, N2, N6, N7, N8 và cache ngày. N4 thì trả exit 1 khi không có dòng hợp lệ nào, ghi lý do vào README. giữ REVIEW.md trong repo. mỗi việc một commit, xong chạy lại toàn bộ test và benchmark, cập nhật README rồi dừng cho tôi xem.
+```
+
+---
+
 # Review session
 
 The prompt below was written by Claude at my request (Prompt 8) and is meant
