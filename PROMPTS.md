@@ -2,6 +2,9 @@
 
 Raw prompts sent to the AI coding assistant (Claude Code), in order, unedited.
 
+The one exception is the "Review session" section at the end: that prompt was
+written by Claude at my request, not typed by me, and is marked as such there.
+
 ---
 
 ## Prompt 1
