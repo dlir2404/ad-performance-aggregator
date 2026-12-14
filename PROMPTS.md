@@ -75,3 +75,21 @@ làm tiếp theo thứ tự:
 
 xong thì dừng lại cho tôi xem trước khi push.
 ```
+
+---
+
+## Prompt 6
+
+```text
+ok, build thử docker image, chạy container trên file ad_data.csv gốc (mount vào), rồi so output với hai file trong results/ xem có khớp từng byte không.
+```
+
+---
+
+## Prompt 7
+
+```text
+ok commit đi, sau đó đọc lại README của đề từ đầu đến cuối, lập checklist từng yêu cầu và tiêu chí chấm, đánh dấu cái nào đã đạt, ở file nào, cái nào còn thiếu. kiểm tra luôn không còn dead code hay code bị comment.
+
+xong thì dừng lại cho tôi review, chưa tạo repo và chưa push.
+```
