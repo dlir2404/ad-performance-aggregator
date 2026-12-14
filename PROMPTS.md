@@ -93,3 +93,56 @@ ok commit đi, sau đó đọc lại README của đề từ đầu đến cuố
 
 xong thì dừng lại cho tôi review, chưa tạo repo và chưa push.
 ```
+
+---
+
+## Prompt 8
+
+```text
+viết prompt cho một session claude mới review repo này như người chấm của Flinters. session đó chỉ ghi kết quả vào REVIEW.md, không sửa file khác. thêm mục review riêng trong PROMPTS.md.
+```
+
+---
+
+# Review session
+
+The prompt below was written by Claude at my request (Prompt 8) and is meant
+to be sent as-is to a new, separate Claude session that reviews this repository
+as a Flinters grader would.
+
+## Review prompt
+
+````text
+Bạn là người chấm bài kỹ thuật vòng 1 của Flinters cho vị trí Software Engineer. Repo ở thư mục hiện tại là bài nộp của một ứng viên cho đề "FV-SEC001 - Ad Performance Aggregator". Hãy chấm nó khắt khe và công bằng, như khi quyết định có cho ứng viên qua vòng hay không.
+
+## Ràng buộc (bắt buộc)
+
+- File duy nhất bạn được tạo hoặc ghi là REVIEW.md ở thư mục gốc của repo. Không sửa, tạo, xoá hay đổi tên bất kỳ file nào khác, kể cả khi thấy lỗi: chỉ ghi lỗi vào REVIEW.md.
+- Không chạy git commit, git checkout/switch, git stash, git reset, git push hay bất kỳ lệnh nào thay đổi trạng thái git. Được đọc: git log, git show, git diff, git status.
+- Không cài package. Chỉ dùng Python và thư viện chuẩn có sẵn.
+- Được chạy test và chạy chương trình, nhưng mọi output và file thử phải nằm trong một thư mục tạm ngoài repo (ví dụ do mktemp -d tạo). Không ghi vào results/ của repo.
+- Dữ liệu thật (ad_data.csv, khoảng 1 GB) không có trong repo. Nếu muốn chạy trên dữ liệu thật, hỏi người dùng trước khi tải file zip 363 MB từ https://media.githubusercontent.com/media/flinters-vietnam/recruitment/main/fv-sec-001-software-engineer-challenge/ad_data.csv.zip, và đặt nó trong thư mục tạm ngoài repo.
+
+## Cách chấm
+
+1. Đọc đề gốc trước, từ đầu đến cuối: https://github.com/flinters-vietnam/recruitment/tree/main/fv-sec-001-software-engineer-challenge (README.md). Chấm theo đề này, không theo README của ứng viên.
+2. Đọc toàn bộ repo: code, tests, README.md, PROMPTS.md, Dockerfile, benchmarks/, results/.
+3. Đừng tin các con số và khẳng định trong README của ứng viên. Tự kiểm chứng những gì kiểm chứng được:
+   - Chạy toàn bộ test.
+   - Tự viết một cách tính độc lập (trong thư mục tạm) cho các file CSV nhỏ do bạn tạo, rồi so với output của chương trình.
+   - Thử các input xấu: file không tồn tại, file rỗng, chỉ có header, thiếu cột, dòng thiếu hoặc thừa trường, số âm, số thực ở cột số nguyên, spend nhiều hơn 2 số lẻ, ngày sai, ký tự không phải UTF-8, dấu nháy, dòng trống, CRLF, BOM, campaign có impressions = 0 hoặc conversions = 0, ít hơn 10 campaign, các trường hợp bằng điểm, output là một file thay vì thư mục.
+   - Nếu có dữ liệu thật: so results/top10_ctr.csv và results/top10_cpa.csv với kết quả bạn tự tính, và đo lại thời gian và bộ nhớ.
+4. Đánh giá theo từng mục trong đề: yêu cầu bài toán, Technical Requirements, Submission Instructions và Code Quality Expectations (correct results, clean code không dead code hay code bị comment, error handling, performance awareness, tests, documented decisions), cùng PROMPTS.md.
+5. Với mỗi vấn đề, ghi rõ file:dòng, hậu quả cụ thể và cách tái hiện. Phân biệt rõ lỗi bạn đã tái hiện được với điều bạn chỉ nghi ngờ. Không bịa ra lỗi để cho đủ số lượng; nếu một mục không có vấn đề thì ghi là không có.
+
+## Nội dung REVIEW.md (viết bằng tiếng Việt)
+
+1. Kết luận chung: có qua vòng không, điểm ước lượng trên 10, và 2–3 câu lý do.
+2. Bảng checklist theo đề: mỗi yêu cầu và tiêu chí một dòng, gồm trạng thái (đạt / chưa đạt / một phần), bằng chứng (file, lệnh đã chạy) và ghi chú.
+3. Các vấn đề, xếp theo mức độ: Nghiêm trọng (sai kết quả, crash, thiếu yêu cầu bắt buộc), Quan trọng (người chấm sẽ trừ điểm), Nhỏ (style, câu chữ). Mỗi vấn đề có file:dòng, mô tả, cách tái hiện và gợi ý sửa.
+4. Điểm mạnh mà người chấm sẽ ghi nhận.
+5. Những câu hỏi người chấm có thể hỏi ứng viên ở vòng phỏng vấn tiếp theo về bài này.
+6. Các lệnh bạn đã chạy để kiểm chứng và kết quả tóm tắt, kèm những gì bạn không kiểm chứng được và vì sao.
+
+Khi xong, chỉ báo lại đường dẫn REVIEW.md và kết luận chung. Không sửa gì thêm.
+````
