@@ -58,7 +58,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_FAILURE
     warn_about_skipped_rows(report)
     if not campaigns:
-        print("warning: no valid rows found; writing empty result files", file=sys.stderr)
+        # Header-only result files would look like a successful run to a
+        # scheduler or pipeline, so this is treated as a failure.
+        print("error: no valid rows found; result files were not written", file=sys.stderr)
+        return EXIT_FAILURE
 
     ctr_path = args.output / CTR_OUTPUT_FILENAME
     cpa_path = args.output / CPA_OUTPUT_FILENAME

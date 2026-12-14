@@ -59,8 +59,8 @@ warning: skipped 2 malformed row(s) out of 16
 ```
 
 Exit codes: `0` success, `1` input or output error (missing file, empty file,
-missing column, unwritable output directory), `2` invalid command-line
-arguments.
+missing column, no valid rows, unwritable output directory), `2` invalid
+command-line arguments.
 
 ### Output format
 
@@ -197,6 +197,15 @@ invalid.
 
 Columns are located by their header name, so a file with the same columns in
 a different order is still read correctly.
+
+### No valid rows is an error
+
+If the input has a header but not a single valid row (every row is malformed,
+or there are no data rows), the program reports the skipped rows, prints
+`error: no valid rows found`, writes no result files and exits with `1`.
+Header-only result files with exit code `0` would look like a successful run
+to a scheduler or a pipeline, while in practice an input with no usable data
+almost always means the wrong file or a broken export.
 
 ### Undefined metrics
 

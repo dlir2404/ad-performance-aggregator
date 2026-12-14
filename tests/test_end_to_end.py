@@ -123,16 +123,22 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("--input", result.stderr)
 
-    def test_file_with_only_malformed_rows_writes_empty_results(self):
+    def test_file_with_only_malformed_rows_fails(self):
         self.input_path.write_text(INPUT_ROWS[0] + "\nCMP001,bad,1,1,1.00,1\n", encoding="utf-8")
         output_dir = self.workdir / "results"
         result = self.run_aggregator("--input", str(self.input_path), "--output", str(output_dir))
 
-        self.assertEqual(result.returncode, 0)
-        self.assertIn("no valid rows", result.stderr)
-        self.assertEqual((output_dir / "top10_ctr.csv").read_text(encoding="utf-8"), HEADER)
-        self.assertEqual((output_dir / "top10_cpa.csv").read_text(encoding="utf-8"), HEADER)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("line 2: date is not a valid", result.stderr)
+        self.assertIn("error: no valid rows found", result.stderr)
+        self.assertFalse(output_dir.exists())
 
+    def test_header_only_file_fails(self):
+        self.input_path.write_text(INPUT_ROWS[0] + "\n", encoding="utf-8")
+        result = self.run_aggregator("--input", str(self.input_path), "--output", str(self.workdir / "results"))
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("error: no valid rows found", result.stderr)
 
 if __name__ == "__main__":
     unittest.main()
