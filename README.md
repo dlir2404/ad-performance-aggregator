@@ -120,9 +120,10 @@ lines without a quote character are split with `str.split` instead of going
 through the `csv` module, and date validation results are cached (the dataset
 has only 181 distinct dates). The cache alone saved only about 3%.
 
-Running in Docker (`python:3.12-slim`) on the same machine took 45.6 seconds
-with the first version, and produced result files byte-identical to
-`results/`.
+Running the current version in Docker (`python:3.12-slim`, Python 3.12.16) on
+the same machine, with the dataset mounted read-only, took 38.7 seconds and
+produced result files byte-identical to `results/` (the first version took
+45.6 seconds in Docker).
 
 Memory stays flat because the file is read one row at a time and only the
 running totals per campaign are kept (50 campaigns in this dataset). Memory
